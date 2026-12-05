@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tumble Tropis – Slot Koin Mainan</title>
+<style>
+:root{color-scheme:light;--bg:#ffd84d;--panel:#ffffff;--cell:#fff0f6;--gold:#ff8a00;--rice:#3a1d5c;--chili:#ff3d71;--mute:#7a5a9c;--ok:#0b8a3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--rice);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:16px 12px 28px}
+h1{margin:0;font-size:1.6rem}
+.sub{margin:2px 0 10px;color:var(--mute);font-size:.88rem}
+.bar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.coins{font-size:1.4rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.coins small{color:var(--mute);font-size:.8rem;margin-right:6px}
+.fs{color:var(--ok);font-size:.9rem}
+.board{background:var(--panel);border:3px solid var(--gold);border-radius:14px;padding:6px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cell{aspect-ratio:1;background:var(--cell);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,8vw,2.3rem);transition:opacity .25s,transform .25s,background .2s}
+.cell.new{animation:drop .3s ease-out}
+.cell.win{background:var(--gold);transform:scale(1.08)}
+.cell.gone{opacity:0;transform:scale(.4)}
+.cell.orb{background:#5b2a86;color:var(--gold);font-size:clamp(.9rem,4.5vw,1.3rem);font-weight:bold}
+@keyframes drop{from{transform:translateY(-60%);opacity:0}to{transform:none;opacity:1}}
+.msg{min-height:2.6em;margin:10px 0;text-align:center}
+.msg.win{color:var(--ok)}.msg.lose{color:var(--mute)}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:12px}
+#betbtn{width:108px;height:108px;border-radius:50%;background:var(--gold);color:var(--bg);border:4px solid var(--rice);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#betbtn small{font-size:.72rem}
+#betval{font-size:1.25rem;font-weight:bold;font-variant-numeric:tabular-nums}
+#bp{display:none;width:100%;background:var(--panel);border:1px solid var(--mute);border-radius:12px;padding:12px}
+#bp.open{display:block}
+#bp input[type=number]{width:100%;background:var(--cell);color:var(--rice);border:1px solid var(--mute);border-radius:8px;padding:10px;font:inherit;font-size:1.1rem;text-align:center}
+#betrange{width:100%;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{background:transparent;color:var(--rice);border:1px solid var(--mute);border-radius:16px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+#spin{width:100%;background:var(--chili);color:#fff;border:0;border-radius:10px;font:inherit;font-size:1.3rem;padding:14px 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details{margin-top:16px;color:var(--mute);font-size:.88rem}
+summary{cursor:pointer;color:var(--rice)}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:4px 0;border-bottom:1px solid #2c3873}
+td+td{text-align:right;color:var(--gold)}
+.reset{margin-top:12px;background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.note{margin-top:14px;font-size:.78rem;color:var(--mute)}
+.cell{overflow:hidden}
+.cell.spinning{filter:blur(1.5px);animation:reel .11s linear infinite}
+@keyframes reel{from{transform:translateY(-14%)}to{transform:translateY(14%)}}
+.stage{position:relative}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);background:var(--gold);color:var(--bg);padding:12px 18px;border-radius:14px;border:3px solid var(--rice);font-weight:bold;font-size:1.1rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.board.glow{animation:glow .6s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 28px 6px var(--gold)}}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+#fx span{position:absolute;top:-30px;font-size:1.4rem;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}.cell.new{animation:none}.cell.spinning,.board.glow{animation:none}#fx{display:none}}
+body{background:linear-gradient(160deg,#ffe35c 0%,#ff9fcd 65%,#9ee7ff 100%) fixed;min-height:100vh}
+.coins{color:var(--rice)}
+#betbtn,.banner{color:var(--rice)}
+#betbtn{box-shadow:0 4px 0 #c96a00}
+#spin{box-shadow:0 4px 0 #c42450}
+td{border-bottom:1px solid rgba(58,29,92,.18)}
+td+td{color:var(--rice)}
+.tp{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px}
+.tp[hidden]{display:none}
+.tp label{display:block;font-size:.88rem;margin-bottom:6px}
+.tp input{width:100%;background:var(--cell);color:var(--rice);border:1px solid var(--mute);border-radius:8px;padding:10px;font:inherit;font-size:1.1rem;text-align:center}
+.tp .chips{margin:10px 0}
+#tpgo{width:100%;background:var(--gold);color:var(--rice);border:0;border-radius:10px;font:inherit;font-size:1.1rem;font-weight:bold;padding:11px 0;cursor:pointer}
+.tpmsg{margin:8px 0 0;min-height:1.3em;font-size:.88rem;text-align:center}
+.tpbtn{background:var(--rice);color:#fff;border:0;border-radius:16px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.info{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px;margin-top:16px;color:var(--rice)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;background:var(--cell);color:var(--rice);border:1px solid transparent;border-radius:10px;padding:9px 0;font:inherit;font-size:.9rem;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);font-weight:bold}
+.info p{margin:0;line-height:1.5;font-size:.92rem}
+.srow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(58,29,92,.15);font-size:.92rem}
+.info .reset{display:block;margin:12px auto 0;color:var(--mute)}
+.info .note{margin:10px 0 0;font-size:.78rem;color:var(--mute);text-align:center}
+.stage{perspective:700px}
+.board.pop{animation:popfwd .7s cubic-bezier(.2,1.4,.4,1) both}
+.board.mega{animation:popfwd2 .95s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes popfwd{40%{transform:translateZ(90px) scale(1.07);box-shadow:0 26px 40px rgba(58,29,92,.4)}}
+@keyframes popfwd2{35%{transform:translateZ(150px) scale(1.14) rotateX(4deg);box-shadow:0 36px 60px rgba(58,29,92,.5)}}
+.banner.pop{animation:bannerpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bannerpop{0%{transform:translate(-50%,-50%) scale(.3)}60%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.board.pop,.board.mega,.banner.pop{animation:none}}
+.auth{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#ffe35c,#ff9fcd 65%,#9ee7ff);display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.auth[hidden]{display:none}
+.acard{width:100%;max-width:380px;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:18px;color:var(--rice)}
+.acard h2{margin:0 0 12px;font-size:1.4rem}
+.acard label{display:block;font-size:.88rem;margin:10px 0 4px}
+.acard input{width:100%;background:var(--cell);color:var(--rice);border:1px solid var(--mute);border-radius:8px;padding:11px;font:inherit;font-size:1.05rem}
+.aerr{min-height:1.4em;color:#c4143c;font-size:.88rem;margin:8px 0}
+#agoes{width:100%;background:var(--chili);color:#fff;border:0;border-radius:10px;font:inherit;font-size:1.15rem;padding:12px 0;cursor:pointer}
+.anote{font-size:.78rem;color:var(--mute);margin:10px 0 0;line-height:1.4}
+.sub #logout{display:inline;margin:0 0 0 6px;font-size:.85rem}
+.sub #logout[hidden]{display:none}
+h1{text-align:center;margin:4px 0 4px;font-size:2.3rem;line-height:1.1}
+.logo{font-weight:900;letter-spacing:.02em;color:#fff;-webkit-text-stroke:2px #3a1d5c;paint-order:stroke fill;text-shadow:0 4px 0 #3a1d5c,0 8px 14px rgba(58,29,92,.35)}
+.fr{display:inline-block;font-size:1.7rem;animation:bob 2.4s ease-in-out infinite}
+.fr:last-child{animation-delay:-1.2s}
+@keyframes bob{50%{transform:translateY(-5px) rotate(8deg)}}
+.sub{text-align:center;color:var(--rice);font-size:.92rem;font-weight:600;margin-bottom:12px}
+#who{display:inline-block;background:#fff;border-radius:12px;padding:2px 10px;font-weight:bold}
+#who:empty{display:none}
+.bar{background:#fff;border:2px solid var(--gold);border-radius:999px;padding:8px 8px 8px 16px;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(255,138,0,.5)}
+.coins::before{content:"🪙 "}
+@media(prefers-reduced-motion:reduce){.fr{animation:none}}
+.banner{font-size:1.25rem;box-shadow:0 8px 0 rgba(58,29,92,.35)}
+.coins{display:inline-block}
+.coins.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),rgba(255,214,0,.45) 55%,transparent 75%);animation:flash .8s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.auto{display:flex;gap:8px;align-items:center;width:100%}
+.auto label{font-size:.88rem;white-space:nowrap}
+.auto input{flex:1;min-width:0;background:#fff;color:var(--rice);border:1px solid var(--mute);border-radius:8px;padding:10px;font:inherit;text-align:center}
+#autogo{background:var(--rice);color:#fff;border:0;border-radius:10px;font:inherit;font-weight:bold;padding:10px 14px;cursor:pointer;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.coins.bump{animation:none}}
+.snd{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.snd button{background:#fff;color:var(--rice);border:2px solid var(--gold);border-radius:16px;padding:5px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.snd button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.bt{font-size:1.9rem;font-weight:900;letter-spacing:.04em;line-height:1.1}
+.spdrow{display:flex;gap:6px;align-items:center;justify-content:center;width:100%;font-size:.88rem}
+.spdrow span{margin-right:4px}
+.spdrow button{background:#fff;color:var(--rice);border:1px solid var(--mute);border-radius:14px;padding:5px 14px;font:inherit;cursor:pointer}
+.spdrow button[aria-pressed=true]{background:var(--rice);color:#fff;border-color:var(--rice)}
+.at{position:fixed;z-index:40;width:54px;height:54px;border-radius:16px;background:rgba(58,29,92,.55);border:0;padding:0;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:grab;transition:opacity .4s}
+.at i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 6px rgba(58,29,92,.35)}
+.at.dim{opacity:.35}
+.atm{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,320px);background:#fff;border:2px solid var(--gold);border-radius:18px;padding:16px;color:var(--rice);box-shadow:0 20px 50px rgba(58,29,92,.45)}
+.atm[hidden],.atm div[hidden]{display:none}
+.atm p{margin:0 0 8px;font-size:.92rem}
+.atm input{width:100%;background:var(--cell);color:var(--rice);border:1px solid var(--mute);border-radius:8px;padding:11px;font:inherit;font-size:1.2rem;text-align:center;letter-spacing:.3em}
+.atm button{display:block;width:100%;margin-top:8px;background:var(--cell);color:var(--rice);border:1px solid var(--mute);border-radius:10px;padding:11px;font:inherit;cursor:pointer}
+.atm button[aria-pressed=true]{background:var(--gold);font-weight:bold}
+#atinfo{margin-top:10px}
+.bhint{margin:6px 0 0;font-size:.78rem;color:var(--mute);text-align:center}
+.atm{max-height:82vh;overflow:auto}
+.atm button[hidden]{display:none}
+.atm .chips{margin:6px 0 2px}
+.atm .chips button{display:inline-block;width:auto;margin:0;padding:6px 12px;border-radius:16px;font-size:.85rem}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(58,29,92,.12);font-size:.92rem;cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{flex:none;width:46px;height:26px;border-radius:13px;background:#c9bfd8;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}
+.df{width:100%;text-align:center}
+.dft{font-size:.82rem;color:var(--mute)}
+#dfbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:5px 0}
+#dfbtns button{background:#fff;color:var(--rice);border:1px solid var(--mute);border-radius:14px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+#dfbtns button[aria-pressed=true]{background:var(--rice);color:#fff;border-color:var(--rice)}
+.dfd{margin:4px 0 0;font-size:.8rem;line-height:1.4}
+html,body{overflow:hidden}
+body{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0}
+main{height:100%;max-width:460px;display:flex;flex-direction:column;padding:6px 10px 8px}
+h1{font-size:1.45rem;margin:0}
+.fr{font-size:1.2rem}
+.sub{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:.74rem;margin:0 0 4px;min-height:1.2em}
+.sub #logout{font-size:.74rem;margin:0}
+#who{padding:1px 8px}
+.snd{margin-bottom:5px;gap:6px}
+.snd button{font-size:.74rem;padding:4px 9px}
+.bar{padding:4px 5px 4px 14px;margin-bottom:6px;box-shadow:0 3px 0 rgba(255,138,0,.5)}
+.coins{font-size:1.15rem}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.board{width:100%;gap:3px;padding:5px}
+.cell{font-size:calc(var(--cs,48px)*.62)}
+.cell.orb{font-size:calc(var(--cs,48px)*.34)}
+.msg{height:2.5em;margin:4px 0;font-size:.85rem;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1.2;text-align:center}
+.ctl{flex:none;flex-direction:row;align-items:center;gap:10px}
+#betbtn{width:70px;height:70px;flex:none}
+#betbtn small{font-size:.65rem}
+#betval{font-size:1.05rem}
+#spin{flex:1;width:auto;height:64px;padding:0;font-size:1.3rem}
+.rbtn{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--rice);background:var(--rice);color:#fff;font:inherit;font-size:.85rem;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 rgba(58,29,92,.4)}
+.sheet,#bp.open,.tp:not([hidden]){position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;z-index:35;background:#fff;border:0;border-top:3px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(58,29,92,.35);margin:0}
+.sheet[hidden]{display:none}
+#infosheet{max-height:72vh;overflow:auto}
+#infosheet .tabs{margin-right:34px}
+.x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:1.1rem;color:var(--mute);cursor:pointer;padding:4px 8px}
+.sh-h{font-weight:bold;margin-bottom:8px;padding-right:30px}
+.ath{font-weight:bold;margin:0 0 6px;font-size:.9rem}
+.atm #dfbtns button{display:inline-block;width:auto;margin:0}
+.autowrap{position:relative;flex:none}
+.rbtn{padding:0;line-height:1.1;font-size:.78rem}
+#spdrow{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column-reverse;gap:6px;width:auto;z-index:20}
+#spdrow[hidden]{display:none}
+#spdrow button{width:48px;height:36px;padding:0;font-weight:bold;box-shadow:0 2px 0 rgba(58,29,92,.35)}
+.info .dfi{margin:0 0 8px;font-weight:bold}
+.sub:empty{display:none}
+.lk{display:flex;gap:10px;align-items:center}
+.lk b{min-width:3.2em;text-align:right}
+.atm .lk input{width:auto;flex:1;padding:0;border:0;background:none;letter-spacing:normal}
+@media(min-width:900px){
+ main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;column-gap:24px;row-gap:8px;padding:12px 24px 16px}
+ h1{grid-column:1/-1;grid-row:1;font-size:2.3rem;text-align:center}
+ .fr{font-size:1.8rem}
+ .sub{grid-column:2;grid-row:2}
+ .snd{grid-column:2;grid-row:3}
+ .bar{grid-column:2;grid-row:4}
+ .ctl{grid-column:2;grid-row:5}
+ .stage{grid-column:1;grid-row:2/7;contain:size}
+ .msg{grid-column:1;grid-row:7;font-size:1.05rem}
+ #infosheet{grid-column:2;grid-row:6/8;position:static;display:block;transform:none;width:auto;max-width:none;max-height:none;overflow:auto;border:2px solid var(--gold);border-radius:14px;box-shadow:none;padding:12px;margin:0}
+ #infosheet .x,#infobtn{display:none}
+ #infosheet .tabs{margin-right:0}
+ .sheet:not(#infosheet),#bp.open,.tp:not([hidden]){bottom:auto;top:50%;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:18px;max-width:420px}
+ .atm{width:340px}
+}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}}
+</style>
+</head>
+<body>
+<main>
+  <section id="auth" class="auth" role="dialog" aria-modal="true" aria-labelledby="atitle">
+    <div class="acard">
+      <h2 id="atitle">Tumble Tropis</h2>
+      <div class="tabs" id="atabs" role="tablist"><button role="tab" data-m="reg" aria-selected="true">Daftar</button><button role="tab" data-m="login" aria-selected="false">Masuk</button></div>
+      <label for="auser">Nama pengguna</label>
+      <input id="auser" autocomplete="username" maxlength="16">
+      <label for="apin">PIN (4 sampai 8 angka)</label>
+      <input id="apin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <p class="aerr" id="aerr" role="alert"></p>
+      <button id="agoes">Daftar</button>
+      <p class="anote">Akun ini hanya tersimpan di browser perangkat ini, bukan akun sungguhan. Jangan pakai PIN yang sama dengan akun di tempat lain. Akun baru mulai dari 0 koin.</p>
+    </div>
+  </section>
+  <h1><span class="fr" aria-hidden="true">🍍</span> <span class="logo">Tumble Tropis</span> <span class="fr" aria-hidden="true">🥭</span></h1>
+  <p class="sub"><span id="who"></span><button id="logout" class="reset" hidden>Keluar</button></p>
+  <div class="snd"><button id="infobtn">ℹ️ Info</button><button id="musicbtn" aria-pressed="true">🎵 Musik nyala</button><button id="sfxbtn" aria-pressed="true">🔊 Suara nyala</button></div>
+  <div class="bar"><span class="coins"><small>Koin mainan</small><span id="bal">0</span></span><span class="fs" id="fs"></span><button id="tpbtn" class="tpbtn" aria-expanded="false" aria-controls="tp">+ Top up</button></div>
+  <section id="tp" class="tp" hidden>
+    <label for="tpin">Isi koin mainan, gratis dan bebas jumlahnya</label>
+    <input id="tpin" type="number" inputmode="numeric" min="1" step="1" placeholder="Contoh: 500000">
+    <div class="chips" id="tpchips"></div>
+    <button id="tpgo">Isi koin</button>
+    <p class="tpmsg" id="tpmsg" role="status"></p>
+  </section>
+  <div class="stage"><div class="board" id="board" aria-live="polite"></div><div class="banner" id="banner" role="status"></div></div>
+  <button id="at" class="at" aria-label="Menu rahasia"><i></i></button>
+  <div id="atm" class="atm" hidden role="dialog" aria-label="Menu rahasia">
+    <div id="atlock">
+      <p>Masukkan kunci</p>
+      <input id="atpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Kunci menu rahasia">
+      <p class="aerr" id="aterr" role="alert"></p>
+      <button id="atok">Buka</button>
+    </div>
+    <div id="atmenu" hidden>
+      <p id="atmode" class="ath"></p><button id="atluck" hidden></button>
+      <label class="sw"><span>Keberuntungan 100%</span><input type="checkbox" role="switch" id="swluck"><i></i></label>
+      <label class="sw"><span>Perkalian rahasia</span><input type="checkbox" role="switch" id="swmult"><i></i></label>
+      <div class="chips" id="atchips" aria-label="Pilih perkalian"></div>
+      <label class="sw"><span>Taruhan gratis (koin tidak berkurang)</span><input type="checkbox" role="switch" id="swfree"><i></i></label>
+      <label class="sw"><span>Putaran gratis tanpa habis</span><input type="checkbox" role="switch" id="swfs"><i></i></label>
+      <label class="sw"><span>Bola pengali sering muncul</span><input type="checkbox" role="switch" id="sworb"><i></i></label>
+      <label class="sw"><span>Scatter ⭐ sering muncul</span><input type="checkbox" role="switch" id="swscat"><i></i></label>
+      <label class="sw"><span>Buah ceri 🍒 sering muncul</span><input type="checkbox" role="switch" id="swcherry"><i></i></label>
+      <button id="atmult" hidden></button>
+      <button id="atmultoff" hidden></button>
+      <p id="atinfo">Perkalian rahasia: belum ditemukan</p><div id="atadmin" hidden><p class="ath">Admin: tingkat keberuntungan</p><div class="lk"><input type="range" id="lkrange" min="10" max="100" step="5" value="100" aria-label="Tingkat keberuntungan, 10 sampai 100 persen"><b id="lkval">100%</b></div><p class="dfd">Berlaku saat saklar Keberuntungan menyala: peluang tiap putaran dipaksa menang.</p><p class="ath">Admin: tingkat kesulitan</p><div id="dfbtns"></div><p id="dfdesc" class="dfd"></p></div>
+      <button id="atrelock">Kunci lagi</button>
+    </div>
+    <button id="atclose">Tutup</button>
+  </div>
+  <div id="fx" aria-hidden="true"></div>
+  <p class="msg" id="msg">Kumpulkan simbol sama di mana saja.</p>
+  <div class="ctl">
+    
+    <button id="betbtn" aria-expanded="false" aria-controls="bp"><small>Taruhan</small><span id="betval">10</span></button>
+    <div id="bp">
+      <input id="betin" type="number" inputmode="numeric" min="1" step="1" value="10" aria-label="Jumlah taruhan, bebas tanpa batas maksimal"><p class="bhint">Ketik jumlah bebas, tanpa batas maksimal. Yang penting koinmu cukup.</p>
+      <input id="betrange" type="range" min="0" max="100" value="13" aria-label="Geser taruhan">
+      <div class="chips" id="chips"></div>
+    </div>
+    <button id="spin">Putar</button><div class="autowrap"><button id="autoopen" class="rbtn" aria-label="Putar otomatis">Auto</button><div class="spdrow" id="spdrow" role="group" aria-label="Kecepatan putar otomatis" hidden><button data-s="1" aria-pressed="true">1x</button><button data-s="2" aria-pressed="false">2x</button><button data-s="3" aria-pressed="false">3x</button></div></div><div id="autosheet" class="sheet" hidden><button class="x" aria-label="Tutup">✕</button><div class="sh-h">Putar otomatis</div>
+    <div class="auto"><label for="autoin">Putar otomatis</label><input id="autoin" type="number" inputmode="numeric" min="1" max="100" value="10" aria-label="Jumlah putaran otomatis, 1 sampai 100"><button id="autogo">Mulai auto</button></div>
+    <div class="chips" id="autochips"></div>
+    </div>
+  </div>
+  <section class="info" id="infosheet" hidden><button class="x" aria-label="Tutup">✕</button><div class="tabs" id="tabs" role="tablist"><button role="tab" data-t="how" aria-selected="true">Cara main</button><button role="tab" data-t="pay" aria-selected="false">Hadiah</button><button role="tab" data-t="stat" aria-selected="false">Statistik</button></div><div class="pane" id="pane-how">
+    
+    <p id="dfinfo" class="dfi"></p><p><b id="dfrule">8+</b> simbol sama di mana saja = menang. Simbol menang pecah, simbol baru jatuh, dan bisa menang beruntun. Bola ✕ mengalikan total kemenangan putaran itu. 4+ ⭐ memberi 10 putaran gratis.</p>
+    </div><div class="pane" id="pane-pay" hidden><table id="pay"></table></div><div class="pane" id="pane-stat" hidden><div id="stats"></div></div>
+  
+  <button class="reset" id="reset">Mulai ulang dari 0 koin</button>
+  <p class="note">Hanya untuk hiburan. Kalau main dengan uang asli terasa sulit berhenti, cari bantuan.</p></section>
+</main>
+<script>
+const E=["🍇","🍌","🍉","🥥","🍍","🌶️","🥭","🍒"];
+const PAY=[[.25,.75,2],[.4,.9,4],[.5,1,5],[.8,1.5,8],[1,2,10],[1.5,5,12],[2,10,25],[2.5,12,50]];
+const W=[20,18,16,14,12,10,8,6];
+const SC=8,ORB=9,WS=3,WO=2,TW=W.reduce((a,b)=>a+b,0)+WS+WO;
+const ORBV=[2,2,2,3,3,4,5,8,10,25];
+let bal=0,bet=10,fs=0,busy=false,user=null;
+const $=id=>document.getElementById(id);
+let spd=1;const sleep=ms=>new Promise(r=>setTimeout(r,ms/spd));
+
+const save=()=>{if(!user)return;try{const a=JSON.parse(localStorage.getItem("tt_acc")||"{}");if(a[user]){a[user].bal=bal;a[user].st=S;localStorage.setItem("tt_acc",JSON.stringify(a))}}catch(e){}};
+let S={spins:0,staked:0,won:0,best:0};
+
+function pick(){let r=Math.random()*TW;for(let i=0;i<8;i++){if((r-=W[i])<0)return{s:i}}
+  if((r-=WS)<0)return{s:SC};return{s:ORB,v:ORBV[Math.floor(Math.random()*ORBV.length)]}}
+const board=$("board");let grid=[],cells=[];
+for(let i=0;i<30;i++){const d=document.createElement("div");d.className="cell";board.appendChild(d);cells.push(d)}
+function draw(i,isNew){const g=grid[i],c=cells[i];c.className="cell";
+  if(!g){c.textContent="";return}
+  if(g.s===ORB){c.classList.add("orb");c.textContent="✕"+g.v}else c.textContent=g.s===SC?"⭐":E[g.s];
+  if(isNew)c.classList.add("new")}
+function drawAll(){for(let i=0;i<30;i++)draw(i,true)}
+function show(){$("betbtn").disabled=busy;if(busy)$("bp").classList.remove("open");$("bal").textContent=bal.toLocaleString("id-ID");$("fs").textContent=fs?`Putaran gratis: ${fs}`:"";$("spin").disabled=busy||(!fs&&!freeBet&&bal<bet)}
+$("pay").innerHTML=PAY.map((p,i)=>`<tr><td>${E[i]}</td><td>8–9: ×${p[0]} · 10–11: ×${p[1]} · 12+: ×${p[2]}</td></tr>`).reverse().join("");
+const fmt=n=>n.toLocaleString("id-ID");
+function setBet(v,keep){v=Math.max(1,Math.min(9e15,Math.floor(+v)||1));bet=v;$("betval").textContent=fmt(v);$("betval").style.fontSize=(L=>L>=13?".6rem":L>=10?".72rem":L>=7?".9rem":"1.25rem")(String(v).length);if(!keep)$("betin").value=v;$("betrange").value=Math.min(100,Math.round(Math.log10(v)*100/8));show()}
+$("chips").innerHTML=[["1",1],["10",10],["100",100],["1rb",1e3],["10rb",1e4],["100rb",1e5],["1jt",1e6],["10jt",1e7],["100jt",1e8],["Semua saldo",0],["Pilih sendiri",-1]].map(([t,v])=>`<button data-v="${v}">${t}</button>`).join("");
+$("chips").onclick=e=>{const v=e.target.dataset.v;if(v===undefined||busy)return;if(v==="-1"){$("betin").focus();$("betin").select();return}setBet(v==0?Math.max(1,bal):v)};
+$("betbtn").onclick=()=>{const p=$("bp"),o=p.classList.toggle("open");$("betbtn").setAttribute("aria-expanded",o)};
+$("betin").oninput=e=>{if(e.target.value!=="")setBet(e.target.value,true)};
+$("betin").onchange=()=>setBet(bet);
+$("betrange").oninput=e=>setBet(Math.round(Math.pow(10,e.target.value*8/100)));
+function findWins(){const cnt=Array(8).fill(0);grid.forEach(g=>{if(g&&g.s<8)cnt[g.s]++});
+  const out=[];cnt.forEach((n,s)=>{if(n>=DF.t)out.push({s,n,pay:PAY[s][n>=DF.t+4?2:n>=DF.t+2?1:0]*bet*DF.m})});return out}
+async function reelSpin(){
+  cells.forEach(c=>{c.className="cell spinning"});
+  sfxStart();const iv=setInterval(()=>{sfxTick();cells.forEach(c=>{if(c.classList.contains("spinning"))c.textContent=E[Math.floor(Math.random()*8)]})},70/spd);
+  for(let col=0;col<6;col++){
+    await sleep(col===0?550:230);
+    for(let r=0;r<5;r++)draw(r*6+col,true);sfxStop(col);
+  }
+  clearInterval(iv);await sleep(300);
+}
+function celebrate(profit,tier=0){
+  const b=$("banner");
+  b.innerHTML=(tier?`<div class="bt">${TN[tier]}</div>`:"")+`<div>Untung +${fmt(profit)} koin (+${Math.round(profit/bet*100)}%)</div>`;b.style.background=TC[tier];
+  b.classList.add("show");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+  board.classList.remove("pop","mega","glow");void board.offsetWidth;board.classList.add(profit/bet<=1&&tier<2?"pop":"mega");
+  setTimeout(()=>{board.classList.remove("pop","mega");board.classList.add("glow")},950);
+  const fl=document.createElement("div");fl.className="flash";$("fx").appendChild(fl);bumpCoins();
+  const fx=$("fx"),icons=["🪙","⭐","🍍","🥭","🍒"];
+  for(let i=0;i<36+tier*30;i++){const s=document.createElement("span");s.textContent=icons[i%5];
+    s.style.left=Math.random()*100+"%";s.style.setProperty("--dx",(Math.random()*120-60)+"px");s.style.setProperty("--r",(Math.random()*720-360)+"deg");
+    s.style.animationDuration=(1.4+Math.random()*1.2)+"s";s.style.animationDelay=(Math.random()*.4)+"s";fx.appendChild(s)}
+  setTimeout(()=>{b.classList.remove("show","pop");board.classList.remove("glow","pop","mega");fx.innerHTML=""},3200+tier*700);
+}
+async function spin(){
+  if(busy||!user||(!fs&&!freeBet&&bal<bet))return;
+  busy=true;
+  const free=fs>0||freeBet;if(fs>0)fs--;else if(!freeBet){bal-=bet;save()}
+  show();$("msg").className="msg";$("msg").textContent="Berputar…";
+  grid=Array.from({length:30},pick);if(orbBoost)boostOrbs();if(scatBoost&&Math.random()<.4)boostScat();if(cherryBoost&&Math.random()<.5)forceCherry();if(luck&&Math.random()*100<luckPct)forceWin();$("banner").classList.remove("show");await reelSpin();
+  const scat=grid.filter(g=>g.s===SC).length;
+  let total=0,rounds=0,topN=0;
+  for(;;){
+    const wins=findWins();if(!wins.length)break;
+    rounds++;const ws=new Set(wins.map(w=>w.s));wins.forEach(w=>{if(w.s===7)topN=Math.max(topN,w.n)});
+    wins.forEach(w=>total+=w.pay);
+    grid.forEach((g,i)=>{if(g&&ws.has(g.s))cells[i].classList.add("win")});sfxWinStep(rounds);
+    $("msg").className="msg win";$("msg").textContent=`Menang ${Math.round(total)} koin`;
+    await sleep(600);
+    grid.forEach((g,i)=>{if(g&&ws.has(g.s)){grid[i]=null;cells[i].classList.add("gone")}});sfxPop();
+    await sleep(300);
+    for(let c=0;c<6;c++){const col=[];for(let r=0;r<5;r++)col.push(grid[r*6+c]);
+      const keep=col.filter(Boolean);const fill=Array.from({length:5-keep.length},pick);
+      const nc=[...fill,...keep];for(let r=0;r<5;r++)grid[r*6+c]=nc[r]}
+    drawAll();await sleep(450);
+  }
+  let mult=1;
+  if(total>0){grid.forEach(g=>{if(g&&g.s===ORB)mult+=g.v});if(mult>1)mult-=0;
+    const orbSum=grid.filter(g=>g&&g.s===ORB).reduce((a,g)=>a+g.v,0);
+    if(orbSum>0){mult=orbSum;total*=mult}}
+  if(total>0&&secretMult>1){total*=secretMult;mult*=secretMult}
+  total=Math.round(total);bal+=total;save();
+  S.spins++;S.staked+=free?0:bet;S.won+=total;S.best=Math.max(S.best,total);save();renderStats();
+  const net=total-(free?0:bet);
+  const m=total/bet,tm=m>=250?5:m>=100?4:m>=40?3:m>=15?2:m>=5?1:0,tc=rounds>=3?Math.min(5,rounds-2):0,tt=topN>=12?3:topN>=10?2:topN>=8?1:0;
+  const tier=net>=bet*.05?Math.max(tm,tc,tt):0;
+  if(net>=bet*.05){celebrate(net,tier);sfxWin(tier)}else if(total>0){smallWin(total);sfxWin(-1)}
+  if(scat>=4){fs+=fs>0?5:10;}if(infFS&&fs<1)fs=1;
+  if(total>0){$("msg").className="msg win";$("msg").textContent=`Total menang ${fmt(total)} koin (`+(net>=0?"untung +"+fmt(net):"belum balik modal −"+fmt(-net))+`)`+(mult>1?` (×${mult})`:"")+(scat>=4?" + putaran gratis!":"")}
+  else{$("msg").className="msg lose";$("msg").textContent=scat>=4?"Putaran gratis didapat!":"Belum beruntung. Coba lagi."}
+  busy=false;
+  if(!fs&&!freeBet&&bal<bet)$("msg").textContent+=" Koin kurang, tekan mulai ulang.";
+  show();
+}
+function renderStats(){const net=S.won-S.staked;$("stats").innerHTML=[["Putaran",fmt(S.spins)],["Total taruhan",fmt(S.staked)],["Total menang",fmt(S.won)],["Untung/rugi",(net>0?"+":"")+fmt(net)],["Menang terbesar",fmt(S.best)]].map(([a,b])=>`<div class="srow"><span>${a}</span><b>${b}</b></div>`).join("")}
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;[...$("tabs").children].forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===t)));["how","pay","stat"].forEach(n=>$("pane-"+n).hidden=n!==t)};
+renderStats();
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const accs=()=>{try{return JSON.parse(localStorage.getItem("tt_acc")||"{}")}catch(e){return{}}};
+let mode="reg";
+function authMode(m){mode=m;[...$("atabs").children].forEach(b=>b.setAttribute("aria-selected",String(b.dataset.m===m)));$("agoes").textContent=m==="reg"?"Daftar":"Masuk";$("aerr").textContent=""}
+$("atabs").onclick=e=>{const m=e.target.dataset.m;if(m)authMode(m)};
+function enter(k,name,a){user=k;bal=a.bal||0;S=Object.assign({spins:0,staked:0,won:0,best:0},a.st||{});fs=0;
+  $("who").textContent="Halo, "+name+".";$("logout").hidden=false;$("auth").hidden=true;
+  $("msg").className="msg";$("msg").textContent=bal>0?"Selamat datang kembali!":"Koinmu 0. Ketuk + Top up untuk mengisi koin mainan.";
+  renderStats();show()}
+$("agoes").onclick=async()=>{
+  const name=$("auser").value.trim().toLowerCase(),pin=$("apin").value;
+  if(!/^[a-z0-9_]{3,16}$/.test(name)){$("aerr").textContent="Nama 3 sampai 16 karakter: huruf, angka, atau _.";return}
+  if(!/^\d{4,8}$/.test(pin)){$("aerr").textContent="PIN harus 4 sampai 8 angka.";return}
+  const k="u_"+name,h=await sha(k+":"+pin),all=accs();
+  if(mode==="reg"){
+    if(all[k]){$("aerr").textContent="Nama sudah dipakai. Pilih nama lain atau masuk.";return}
+    all[k]={h,bal:0,st:{}};
+    try{localStorage.setItem("tt_acc",JSON.stringify(all))}catch(e){$("aerr").textContent="Browser tidak bisa menyimpan akun.";return}
+    enter(k,name,all[k]);
+  }else{
+    if(!all[k]||all[k].h!==h){$("aerr").textContent="Nama atau PIN salah.";return}
+    enter(k,name,all[k]);
+  }
+  $("apin").value="";
+};
+$("logout").onclick=()=>{if(busy)return;autoLeft=0;user=null;bal=0;fs=0;S={spins:0,staked:0,won:0,best:0};$("who").textContent="";$("logout").hidden=true;$("auth").hidden=false;show();renderStats()};
+authMode("reg");
+function bumpCoins(){const c=document.querySelector(".coins");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}
+function smallWin(t){const b=$("banner");b.textContent=`Menang +${fmt(t)} koin`;b.classList.add("show");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");bumpCoins();setTimeout(()=>b.classList.remove("show","pop"),1800)}
+let autoLeft=0;
+function updAuto(){$("autogo").textContent=autoLeft>0?`Berhenti (sisa ${autoLeft})`:"Mulai auto";$("autoin").disabled=autoLeft>0;$("autoopen").textContent=autoLeft>0?"Stop "+autoLeft:"Auto";$("spdrow").hidden=autoLeft<=0}
+async function autoRun(){
+  while(autoLeft>0){
+    if(!user||(!fs&&!freeBet&&bal<bet)){$("msg").className="msg lose";$("msg").textContent="Putar otomatis berhenti: koin kurang. Top up dulu.";spd=1;break}
+    autoLeft--;updAuto();
+    await spin();
+    if(autoLeft>0)await sleep(1200);else spd=1;
+  }
+  autoLeft=0;updAuto();
+}
+$("autochips").innerHTML=[10,25,50,100].map(v=>`<button data-v="${v}">${v}x</button>`).join("");
+$("autochips").onclick=e=>{const v=e.target.dataset.v;if(v&&!autoLeft)$("autoin").value=v};
+$("autogo").onclick=()=>{
+  if(autoLeft>0){autoLeft=0;updAuto();return}
+  if(busy||!user)return;
+  const n=Math.max(1,Math.min(100,Math.floor(+$("autoin").value)||1));
+  $("autoin").value=n;autoLeft=n;spd=chosenSpd;updAuto();autoRun();
+};
+const TN=["","BIG WIN","SUPER WIN","MEGA WIN","MAX WIN","ULTRA WIN"],TC=["var(--gold)","#ffd23f","#ff9f1c","#ff7aa8","#c58bff","linear-gradient(90deg,#ff7aa8,#ffd23f,#5eead4,#7cc4ff)"];
+const AC=window.AudioContext||window.webkitAudioContext;
+let ac=null,master=null,musicGain=null,sfxGain=null,musicOn=true,sfxOn=true,musicTimer=null,nextT=0,barN=0;
+function initAudio(){if(ac||!AC)return;try{ac=new AC();master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);sfxGain=ac.createGain();sfxGain.gain.value=.5;sfxGain.connect(master)}catch(e){ac=null}}
+function tone(f,t0,dur,type,vol,dest,slide){type=type||"sine";vol=vol||.3;dest=dest||sfxGain;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+.05)}
+const MEL=[[523,659,784,659,523,659,784,1047],[440,523,659,523,440,523,659,784],[349,440,523,440,349,440,523,698],[392,494,587,494,392,494,587,784]],BASS=[130.8,110,87.3,98];
+function sched(t){const i=barN%4;MEL[i].forEach((f,k)=>tone(f,t+k*.3,.28,"triangle",.5,musicGain));tone(BASS[i],t,2.3,"sine",.7,musicGain);barN++}
+function pump(){if(!ac||!musicOn||!musicGain)return;while(nextT<ac.currentTime+1.6){if(nextT<ac.currentTime)nextT=ac.currentTime+.05;sched(nextT);nextT+=2.4}}
+function startMusic(){if(!ac||!musicOn)return;stopMusic();musicGain=ac.createGain();musicGain.gain.value=.12;musicGain.connect(master);nextT=0;pump();musicTimer=setInterval(pump,500)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicGain){try{musicGain.disconnect()}catch(e){}musicGain=null}}
+const sfxOk=()=>ac&&sfxOn;
+function sfxStart(){if(!sfxOk())return;tone(180,ac.currentTime,.35,"sawtooth",.12,sfxGain,720)}
+function sfxTick(){if(!sfxOk())return;tone(700+Math.random()*300,ac.currentTime,.035,"square",.04)}
+function sfxStop(c){if(!sfxOk())return;const t=ac.currentTime;tone(220,t,.14,"triangle",.35,sfxGain,110);tone(880+c*40,t,.05,"sine",.12)}
+function sfxPop(){if(!sfxOk())return;const t=ac.currentTime;for(let i=0;i<3;i++)tone(500+i*150,t+i*.05,.1,"sine",.18,sfxGain,900+i*150)}
+function sfxWinStep(r){if(!sfxOk())return;const t=ac.currentTime,b=523*Math.pow(1.122,Math.min(r,8)-1);tone(b,t,.18,"triangle",.3);tone(b*1.5,t+.08,.2,"triangle",.22)}
+function sfxWin(tier){if(!sfxOk())return;const t=ac.currentTime+.05;
+  if(tier<0){tone(784,t,.15,"triangle",.25);tone(1047,t+.12,.25,"triangle",.25);return}
+  const P=[523,659,784,1047,1319,1568],n=4+tier*2;
+  for(let i=0;i<n;i++){const f=P[i%P.length]*(i>=P.length?2:1);tone(f,t+i*.09,.25,"square",.12);tone(f/2,t+i*.09,.3,"triangle",.2)}
+  if(tier>=2){const e=t+n*.09;[523,659,784,1047].forEach(f=>tone(f,e,.9+tier*.2,"sawtooth",.1))}
+  if(tier>=4){for(let i=0;i<8;i++)tone(1568+i*60,t+n*.09+i*.07,.2,"sine",.15)}}
+document.addEventListener("pointerdown",()=>{initAudio();if(ac&&ac.state==="suspended")ac.resume();if(ac&&musicOn&&!musicTimer)startMusic()});
+$("musicbtn").onclick=()=>{initAudio();musicOn=!musicOn;$("musicbtn").setAttribute("aria-pressed",String(musicOn));$("musicbtn").textContent=musicOn?"🎵 Musik nyala":"🔇 Musik mati";if(musicOn)startMusic();else stopMusic()};
+$("sfxbtn").onclick=()=>{initAudio();sfxOn=!sfxOn;$("sfxbtn").setAttribute("aria-pressed",String(sfxOn));$("sfxbtn").textContent=sfxOn?"🔊 Suara nyala":"🔈 Suara mati"};
+let luck=false,secretMult=1,chosenSpd=1,atUnlocked=false,atDrag=null,atFade=null;
+const AT_KEY="010203";
+function forceWin(){const s=5+Math.floor(Math.random()*3),n=14;[...Array(30).keys()].sort(()=>Math.random()-.5).slice(0,n).forEach(i=>{grid[i]={s}})}
+$("spdrow").onclick=e=>{const s=e.target.dataset.s;if(!s)return;chosenSpd=+s;$("spdrow").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s)));if(autoLeft>0)spd=chosenSpd};
+const at=$("at"),atm=$("atm");
+function atPlace(x,y){at.style.left=Math.max(4,Math.min(innerWidth-58,x))+"px";at.style.top=Math.max(60,Math.min(innerHeight-70,y))+"px"}
+function atFadeSoon(){clearTimeout(atFade);atFade=setTimeout(()=>at.classList.add("dim"),3000)}
+function atToggle(){if(!atm.hidden){atm.hidden=true;return}atm.hidden=false;$("atlock").hidden=atUnlocked;$("atmenu").hidden=!atUnlocked;if(!atUnlocked){$("atpin").value="";$("aterr").textContent="";$("atpin").focus()}}
+at.addEventListener("pointerdown",e=>{atDrag={x:e.clientX,y:e.clientY,l:at.offsetLeft,t:at.offsetTop,moved:false};at.setPointerCapture(e.pointerId);at.classList.remove("dim")});
+at.addEventListener("pointermove",e=>{if(!atDrag)return;const dx=e.clientX-atDrag.x,dy=e.clientY-atDrag.y;if(Math.abs(dx)+Math.abs(dy)>6)atDrag.moved=true;if(atDrag.moved)atPlace(atDrag.l+dx,atDrag.t+dy)});
+at.addEventListener("pointerup",()=>{if(!atDrag)return;const mv=atDrag.moved;atDrag=null;if(!mv)atToggle();else atPlace(at.offsetLeft+29<innerWidth/2?4:innerWidth-58,at.offsetTop);atFadeSoon()});
+at.addEventListener("click",e=>{if(e.detail===0)atToggle()});
+addEventListener("resize",()=>atPlace(at.offsetLeft,at.offsetTop));
+atPlace(innerWidth-62,innerHeight*.55);atFadeSoon();
+function atTry(){const v=$("atpin").value;if(v===AT_KEY||v===ADMIN_KEY){atUnlocked=true;atLevel=v===ADMIN_KEY?2:1;$("atadmin").hidden=atLevel<2;$("atmode").textContent=atLevel===2?"Mode: Admin (semua fitur)":"Mode: Cheat";$("atlock").hidden=true;$("atmenu").hidden=false}else{$("aterr").textContent="Kunci salah."}}
+$("atok").onclick=atTry;
+$("atpin").onkeydown=e=>{if(e.key==="Enter")atTry()};
+$("atluck").onclick=()=>{luck=!luck;$("atluck").setAttribute("aria-pressed",String(luck));$("atluck").textContent="Keberuntungan 100%: "+(luck?"hidup":"mati")};
+$("atmult").onclick=async()=>{
+  const btn=$("atmult");btn.disabled=true;const L=[2,3,5,10,25,50,100];
+  for(let i=0;i<14;i++){$("atinfo").textContent="Mencari… ×"+L[Math.floor(Math.random()*L.length)];sfxTick();await new Promise(r=>setTimeout(r,90+i*18))}
+  const pool=[2,2,2,3,3,5,5,10,10,25,50,100];secretMult=atPickMult||pool[Math.floor(Math.random()*pool.length)];
+  $("atinfo").textContent=`Perkalian rahasia ditemukan: ×${secretMult}. Berlaku untuk semua kemenangan.`;
+  btn.disabled=false;bumpCoins();sfxWin(0);$("swmult").checked=true;
+};
+$("atmultoff").onclick=()=>{secretMult=1;$("atinfo").textContent="Perkalian rahasia: dimatikan"};
+$("atclose").onclick=()=>{atm.hidden=true};
+$("atrelock").onclick=()=>{atUnlocked=false;atLevel=0;$("atadmin").hidden=true;atm.hidden=true};
+let freeBet=false,infFS=false,orbBoost=false,scatBoost=false,cherryBoost=false,atPickMult=0;
+const rndIdx=n=>[...Array(30).keys()].sort(()=>Math.random()-.5).slice(0,n);
+function forceCherry(){rndIdx(8+Math.floor(Math.random()*5)).forEach(i=>{grid[i]={s:7}})}
+function boostOrbs(){rndIdx(3).forEach(i=>{grid[i]={s:ORB,v:ORBV[Math.floor(Math.random()*ORBV.length)]}})}
+function boostScat(){rndIdx(4).forEach(i=>{grid[i]={s:SC}})}
+$("swluck").onchange=e=>{if(luck!==e.target.checked)$("atluck").click()};
+$("swmult").onchange=e=>{
+  if(e.target.checked){if(secretMult<=1)$("atmult").click();else $("atinfo").textContent=`Perkalian rahasia aktif: ×${secretMult}.`}
+  else $("atmultoff").click()};
+$("atchips").innerHTML=[["Acak",0],["×2",2],["×5",5],["×10",10],["×25",25],["×50",50],["×100",100]].map(([t,v])=>`<button data-v="${v}" aria-pressed="${v===0}">${t}</button>`).join("");
+$("atchips").onclick=e=>{const b=e.target.closest("button");if(!b)return;atPickMult=+b.dataset.v;$("atchips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(secretMult>1&&atPickMult>0){secretMult=atPickMult;$("atinfo").textContent=`Perkalian rahasia aktif: ×${secretMult}.`}};
+$("swfree").onchange=e=>{freeBet=e.target.checked;show()};
+$("swfs").onchange=e=>{infFS=e.target.checked;if(infFS&&fs<1)fs=1;show()};
+$("sworb").onchange=e=>{orbBoost=e.target.checked};
+$("swscat").onchange=e=>{scatBoost=e.target.checked};
+$("swcherry").onchange=e=>{cherryBoost=e.target.checked};
+const LV=[
+ {n:"Asli",t:8,m:1,h:37,r:"sekitar 200%",d:"Seperti versi sebelumnya: hadiah sangat murah hati."},
+ {n:"Santai",t:8,m:.47,h:37,r:"sekitar 95%",d:"Sering menang, hadiah kecil."},
+ {n:"Normal",t:9,m:1.8,h:17,r:"sekitar 95%",d:"Lebih jarang menang, hadiah lebih besar."},
+ {n:"Sulit",t:10,m:6.3,h:7,r:"sekitar 95%",d:"Jarang menang, hadiah besar."},
+ {n:"Ekstrem",t:11,m:21,h:2,r:"sekitar 95%",d:"Sangat jarang menang, sekali menang hadiahnya sangat besar."}];
+let DF=LV[0];
+try{const i=parseInt(localStorage.getItem("tt_df"));if(LV[i])DF=LV[i]}catch(e){}
+function renderPay(){const t=DF.t,f=x=>+(x*DF.m).toFixed(2);$("pay").innerHTML=PAY.map((p,i)=>`<tr><td>${E[i]}</td><td>${t}–${t+1}: ×${f(p[0])} · ${t+2}–${t+3}: ×${f(p[1])} · ${t+4}+: ×${f(p[2])}</td></tr>`).reverse().join("")}
+function renderDf(){
+  $("dfbtns").innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${l===DF}">${l.n}</button>`).join("");
+  $("dfdesc").textContent=`Menang butuh ${DF.t}+ buah sama. Sekitar ${DF.h}% putaran menang. Perkiraan pengembalian jangka panjang ${DF.r} (belum termasuk putaran gratis). ${DF.d} Hasil tetap acak, dan aturan ini sama untuk setiap putaran.`;
+  $("dfrule").textContent=DF.t+"+";$("dfinfo").textContent=`Kesulitan saat ini: ${DF.n}. Sekitar ${DF.h}% putaran menang. Perkiraan pengembalian jangka panjang ${DF.r}.`;renderPay()}
+$("dfbtns").onclick=e=>{const i=e.target.dataset.i;if(i===undefined||busy)return;DF=LV[+i];try{localStorage.setItem("tt_df",i)}catch(x){}renderDf()};
+renderDf();
+let atLevel=0;const ADMIN_KEY="020406";
+function fitBoard(){const st=document.querySelector(".stage"),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;const wmax=((h-22)/5)*6+25,bw=Math.max(150,Math.min(w,wmax,860));board.style.width=bw+"px";board.style.setProperty("--cs",((bw-25)/6)+"px")}
+new ResizeObserver(fitBoard).observe(document.querySelector(".stage"));addEventListener("resize",fitBoard);fitBoard();
+function closeSheets(keep){
+  if(keep!=="bp"){$("bp").classList.remove("open");$("betbtn").setAttribute("aria-expanded","false")}
+  if(keep!=="tp"){$("tp").hidden=true;$("tpbtn").setAttribute("aria-expanded","false")}
+  if(keep!=="auto")$("autosheet").hidden=true;
+  if(keep!=="info")$("infosheet").hidden=true}
+$("betbtn").addEventListener("click",()=>closeSheets("bp"));
+$("tpbtn").addEventListener("click",()=>closeSheets("tp"));
+$("autoopen").onclick=()=>{if(autoLeft>0){autoLeft=0;updAuto();return}closeSheets("auto");$("autosheet").hidden=!$("autosheet").hidden};
+$("infobtn").onclick=()=>{closeSheets("info");$("infosheet").hidden=!$("infosheet").hidden};
+$("autogo").addEventListener("click",()=>{if(autoLeft>0)$("autosheet").hidden=true});
+document.addEventListener("click",e=>{if(e.target.closest(".x"))closeSheets("")});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".sheet,#bp,#tp,#betbtn,#tpbtn,#autoopen,#infobtn,#atm,#at,#auth"))closeSheets("")});
+let luckPct=100;
+function updLuckLabel(){$("swluck").parentElement.firstElementChild.textContent="Keberuntungan "+luckPct+"%";$("lkval").textContent=luckPct+"%"}
+$("lkrange").oninput=e=>{luckPct=+e.target.value;updLuckLabel()};
+const TOPMAX=1e12;
+$("tpchips").innerHTML=[["10rb",1e4],["100rb",1e5],["1jt",1e6],["10jt",1e7],["100jt",1e8]].map(([t,v])=>`<button data-v="${v}">${t}</button>`).join("");
+$("tpchips").onclick=e=>{const v=e.target.dataset.v;if(v)$("tpin").value=v};
+$("tpbtn").onclick=()=>{const p=$("tp");p.hidden=!p.hidden;$("tpbtn").setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden)$("tpin").focus()};
+$("tpgo").onclick=()=>{
+  const n=Math.floor(+$("tpin").value);
+  if(!(n>=1)){$("tpmsg").textContent="Masukkan jumlah koin minimal 1.";return}
+  const add=Math.min(n,TOPMAX);
+  bal=Math.min(bal+add,9e15);save();show();
+  $("tpin").value="";
+  $("tpmsg").textContent=`Top up ${fmt(add)} koin berhasil.`+(n>TOPMAX?" Maksimal 1.000.000.000.000 koin sekali isi.":"");
+};
+$("spin").onclick=()=>{if(!autoLeft)spin()};
+$("reset").onclick=()=>{if(busy)return;bal=0;fs=0;save();$("msg").className="msg";$("msg").textContent="Koin dikembalikan jadi 0. Ketuk + Top up untuk mengisi.";show()};
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT"){e.preventDefault();if(!autoLeft)spin()}});
+grid=Array.from({length:30},()=>({s:Math.floor(Math.random()*8)}));drawAll();show();
+</script>
+</body>
+</html>
